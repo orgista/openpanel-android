@@ -79,6 +79,8 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <meta-data android:name="android.content.APP_RESTRICTIONS" android:resource="@xml/app_restrictions" />
+
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:screenOrientation="landscape"
@@ -103,6 +105,14 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|density"
             android:exported="false"
             android:label="Books &amp; Audio"
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme.Reader" />
+
+        <activity
+            android:name=".CatalogBrowserActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:exported="false"
+            android:label="Library catalogs"
             android:screenOrientation="landscape"
             android:theme="@style/AppTheme.Reader" />
 
@@ -138,7 +148,7 @@
              Ships disabled (item 8/C3): a fresh install — companion or
              standalone, before any kiosk setup — must not silently claim Home.
              Only the standalone kiosk path (enableKioskLock, openLauncherSettings)
-             enables it, via SystemBridgePlugin.setOpenPanelHomeEnabled(true). -->
+             enables it, via DeviceGrants.setOpenPanelHomeEnabled(true). -->
         <activity-alias
             android:name=".OpenPanelHomeActivity"
             android:enabled="false"
@@ -154,11 +164,13 @@
 
         <!-- Re-arms the standalone kiosk after a reboot. Only acts when the
              operator already enabled kiosk and OpenPanel still owns the HOME
-             alias, so Exit Kiosk survives a restart unchanged. -->
+             alias, so Exit Kiosk survives a restart unchanged. Not exported:
+             BOOT_COMPLETED is sent by the system, which still reaches it, and
+             no other app can fire it. -->
         <receiver
             android:name=".KioskBootReceiver"
             android:enabled="true"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>

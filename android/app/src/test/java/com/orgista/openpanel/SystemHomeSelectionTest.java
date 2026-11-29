@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Unit tests for SystemBridgePlugin.selectSystemHomeCandidate() /
+ * Unit tests for SystemHomeSelection.selectSystemHomeCandidate() /
  * looksLikeFallbackHomeClassName() — the pure candidate-selection logic
  * behind findSystemHomeComponent(), split out so it's testable without a
  * live PackageManager or Robolectric (this module has neither — see the
@@ -50,8 +50,8 @@ public class SystemHomeSelectionTest {
         candidates.add(candidate("com.android.tv.settings", ".system.FallbackHome", true));
         candidates.add(candidate("com.tcl.keycustomfunctionservice", ".FallbackHome", true));
 
-        SystemBridgePlugin.HomeCandidate result =
-            SystemBridgePlugin.selectSystemHomeCandidate(candidates, SELF_PACKAGE);
+        SystemHomeSelection.HomeCandidate result =
+            SystemHomeSelection.selectSystemHomeCandidate(candidates, SELF_PACKAGE);
 
         assertNull("every candidate is a fallback, selector must refuse (return null)", result);
     }
@@ -65,8 +65,8 @@ public class SystemHomeSelectionTest {
         candidates.add(candidate("com.tcl.keycustomfunctionservice", ".FallbackHome", true));
         candidates.add(candidate("com.teamscale.projectivylauncher", ".MainActivity", false));
 
-        SystemBridgePlugin.HomeCandidate result =
-            SystemBridgePlugin.selectSystemHomeCandidate(candidates, SELF_PACKAGE);
+        SystemHomeSelection.HomeCandidate result =
+            SystemHomeSelection.selectSystemHomeCandidate(candidates, SELF_PACKAGE);
 
         assertNotNull("a real non-fallback launcher exists, selector must not refuse", result);
         assertEquals("com.teamscale.projectivylauncher", result.packageName);
@@ -78,8 +78,8 @@ public class SystemHomeSelectionTest {
         candidates.add(candidate("com.google.android.tvlauncher", ".MainActivity", true));
         candidates.add(candidate("com.teamscale.projectivylauncher", ".MainActivity", false));
 
-        SystemBridgePlugin.HomeCandidate result =
-            SystemBridgePlugin.selectSystemHomeCandidate(candidates, SELF_PACKAGE);
+        SystemHomeSelection.HomeCandidate result =
+            SystemHomeSelection.selectSystemHomeCandidate(candidates, SELF_PACKAGE);
 
         assertEquals("com.google.android.tvlauncher", result.packageName);
     }
@@ -91,19 +91,19 @@ public class SystemHomeSelectionTest {
         candidates.add(candidate("com.android.settings", ".FallbackHome", true));
         candidates.add(candidate("com.google.android.tvlauncher", ".MainActivity", true));
 
-        SystemBridgePlugin.HomeCandidate result =
-            SystemBridgePlugin.selectSystemHomeCandidate(candidates, SELF_PACKAGE);
+        SystemHomeSelection.HomeCandidate result =
+            SystemHomeSelection.selectSystemHomeCandidate(candidates, SELF_PACKAGE);
 
         assertEquals("com.google.android.tvlauncher", result.packageName);
     }
 
     @Test
     public void fallbackHomePrefixIsMatchedNotJustExactName() {
-        assertTrue(SystemBridgePlugin.looksLikeFallbackHomeClassName(".FallbackHomeActivity"));
-        assertTrue(SystemBridgePlugin.looksLikeFallbackHomeClassName(".FallbackHome"));
-        assertTrue(SystemBridgePlugin.looksLikeFallbackHomeClassName(
+        assertTrue(SystemHomeSelection.looksLikeFallbackHomeClassName(".FallbackHomeActivity"));
+        assertTrue(SystemHomeSelection.looksLikeFallbackHomeClassName(".FallbackHome"));
+        assertTrue(SystemHomeSelection.looksLikeFallbackHomeClassName(
             "com.tcl.keycustomfunctionservice.FallbackHome"));
-        assertFalse(SystemBridgePlugin.looksLikeFallbackHomeClassName(".MainActivity"));
-        assertTrue(SystemBridgePlugin.looksLikeFallbackHomeClassName(null));
+        assertFalse(SystemHomeSelection.looksLikeFallbackHomeClassName(".MainActivity"));
+        assertTrue(SystemHomeSelection.looksLikeFallbackHomeClassName(null));
     }
 }

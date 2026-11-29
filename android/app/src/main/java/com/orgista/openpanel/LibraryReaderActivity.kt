@@ -83,7 +83,9 @@ class LibraryReaderActivity : AppCompatActivity() {
     private var epubPreferences = EpubPreferences(fontSize = 1.0, theme = Theme.LIGHT)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        // Readium's FragmentFactory needs the asynchronously reopened publication.
+        // Restore the persisted locator below instead of restoring fragments before that factory exists.
+        super.onCreate(null)
         publicationId = intent.getStringExtra(EXTRA_PUBLICATION_ID).orEmpty()
         repository = LibraryRepository(this)
         buildShell()

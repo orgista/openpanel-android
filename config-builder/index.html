@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>OpenPanel config builder</title>
+</head>
+<body>
+  <header><h1>OpenPanel config builder</h1><span>Offline · v2</span></header>
+  <main>
+    <div>
+      <section aria-labelledby="import-heading">
+        <h2 id="import-heading">Import</h2>
+        <label>JSON file<input id="file" type="file" accept=".json,application/json"></label>
+        <label>Paste JSON<textarea id="import" rows="3" spellcheck="false"></textarea></label>
+        <button id="load" type="button">Load JSON</button>
+        <p id="import-status" role="status"></p>
+      </section>
+      <form id="settings" aria-label="Managed settings"></form>
+      <section aria-labelledby="pin-heading">
+        <h2 id="pin-heading">Admin PIN</h2>
+        <label>New PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]+"></label>
+        <button id="hash" type="button">Set PIN hash</button>
+        <p id="pin-status" role="status"></p>
+      </section>
+    </div>
+    <aside>
+      <section aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Lock screen preview</h2>
+        <div id="preview"><div id="preview-icon"></div><strong id="preview-time">09:41</strong><div>Tuesday, 17 November</div><div id="preview-name"></div></div>
+      </section>
+      <section aria-labelledby="output-heading">
+        <h2 id="output-heading">Output</h2>
+        <ul id="errors" aria-live="polite"></ul>
+        <p id="valid" role="status"></p>
+        <button id="download" type="button">Download JSON</button>
+        <label>openpanel_config<textarea id="mdm-output" rows="5" readonly spellcheck="false"></textarea></label>
+        <button id="copy" type="button">Copy JSON</button>
+        <p id="copy-status" role="status"></p>
+        <label>MDM<select id="mdm"><option value="arborxr">ArborXR</option><option value="headwind">Headwind MDM</option><option value="generic">Android managed configuration</option></select></label>
+        <ol id="steps"></ol>
+      </section>
+    </aside>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

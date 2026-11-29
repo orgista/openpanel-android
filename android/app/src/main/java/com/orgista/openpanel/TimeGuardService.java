@@ -25,6 +25,14 @@ public class TimeGuardService extends Service {
     private static boolean wanted;
     private static TimeGuardService running;
 
+    static boolean shouldRun(long budgetMs, long downtimeAt) {
+        return budgetMs >= 0 || downtimeAt > 0;
+    }
+
+    static boolean shouldRun(long budgetMs, long downtimeAt, long quizMs) {
+        return shouldRun(budgetMs, downtimeAt) || quizMs >= 0;
+    }
+
     static void start(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         synchronized (LOCK) {

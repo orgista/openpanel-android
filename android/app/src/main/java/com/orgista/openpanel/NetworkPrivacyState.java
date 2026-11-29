@@ -34,6 +34,27 @@ final class NetworkPrivacyState {
         return vpnActive && (ownerUidMatches || filterIsAlwaysOn);
     }
 
+    static boolean isVpnOwnedByFilter(
+        boolean vpnActive,
+        boolean ownerUidMatches,
+        boolean ownerKnown,
+        boolean installed,
+        boolean filterDnsSignature,
+        boolean filterIsAlwaysOn
+    ) {
+        return isVpnOwnedByFilter(vpnActive,
+            ownerUidMatches || (!ownerKnown && installed && filterDnsSignature),
+            filterIsAlwaysOn);
+    }
+
+    static boolean isAlwaysOnKnown(String alwaysOnPackage, boolean openPanelDeviceOwner) {
+        return alwaysOnPackage != null || openPanelDeviceOwner;
+    }
+
+    static boolean canManageAlwaysOn(int sdk, boolean openPanelDeviceOwner) {
+        return sdk >= 24 && openPanelDeviceOwner;
+    }
+
     static boolean hasFilterDnsSignature(java.util.List<java.net.InetAddress> servers) {
         boolean ipv4 = false;
         boolean ipv6 = false;

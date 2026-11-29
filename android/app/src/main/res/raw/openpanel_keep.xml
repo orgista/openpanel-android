@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NotificationSounds resolves these six files using Resources.getIdentifier. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/tone_bell,@raw/tone_chime,@raw/tone_drop,@raw/tone_pop,@raw/tone_ripple,@raw/tone_tap" />

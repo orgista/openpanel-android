@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orgista.com/openpanel/openpanel-config.schema.json",
+  "title": "OpenPanel managed config v2 (openpanel-managed.json)",
+  "description": "Unknown keys are ignored by OpenPanel. Any invalid value rejects the whole file.",
+  "type": "object",
+  "required": ["version"],
+  "properties": {
+    "version": { "const": 2 },
+    "profile": { "type": "string", "pattern": "\\S", "maxLength": 64 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "tablet": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 24 },
+        "icon": { "enum": ["cat", "dog", "rabbit", "bird", "fish", "rocket", "star", "sun", "moon", "flower", "tree", "car", "bike", "music", "gamepad", "palette"] },
+        "color": { "enum": ["#597a96", "#60877d", "#8a7396", "#ac7884", "#a17c59", "#8c8855", "#62718e", "#76777d"] }
+      }
+    },
+    "seasons": {
+      "type": "array",
+      "description": "Recurring seasons, sorted by MM-DD locally. Duplicate start dates are invalid. An empty list disables the section.",
+      "items": {
+        "type": "object", "required": ["name", "from", "wallpapers"],
+        "properties": {
+          "name": { "type": "string", "pattern": "\\S" },
+          "from": { "type": "string", "pattern": "^(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12][0-9]|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-9]))$" },
+          "wallpapers": {
+            "type": "array", "minItems": 1, "maxItems": 5,
+            "items": { "type": "string", "pattern": "^(?:[\\w-]+|file:[\\w.-]+\\.(?:jpe?g|png|webp))$" }
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "required": ["title", "url"],
+        "properties": { "title": { "type": "string", "pattern": "\\S" }, "url": { "$ref": "#/$defs/httpsUrl" } }
+      }
+    },
+    "youtubeChannels": {
+      "type": "array", "maxItems": 100,
+      "items": { "type": "string", "description": "A channel id (UC + 22 characters) or a youtube.com channel URL." }
+    },
+    "timeLimits": {
+      "type": "object",
+      "properties": {
+        "weekdayMinutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "weekendMinutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "earnedCapMinutes": { "type": "integer", "minimum": 0, "maximum": 1440, "description": "Daily earned-time cap. Defaults to 60 minutes." },
+        "downtime": { "$ref": "#/$defs/downtime" }
+      }
+    },
+    "quizzes": {
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "required": ["name", "reward", "questions"], "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "\\S", "maxLength": 80 },
+          "reward": { "type": "integer", "minimum": 1, "maximum": 60 },
+          "questions": {
+            "type": "array", "minItems": 1, "maxItems": 50,
+            "items": {
+              "type": "object", "required": ["q", "answers", "correct"], "additionalProperties": false,
+              "properties": {
+                "q": { "type": "string", "pattern": "\\S", "maxLength": 500 },
+                "answers": { "type": "array", "minItems": 2, "maxItems": 4,
+                  "items": { "type": "string", "pattern": "\\S", "maxLength": 200 } },
+                "correct": { "type": "integer", "minimum": 0, "maximum": 3, "description": "Zero-based index into answers." }
+              }
+            }
+          }
+        }
+      }
+    },
+    "apps": {
+      "type": "object",
+      "properties": {
+        "allowed": { "$ref": "#/$defs/packages" },
+        "hidden": { "$ref": "#/$defs/packages" }
+      }
+    },
+    "downtime": { "$ref": "#/$defs/downtime", "description": "Takes precedence over timeLimits.downtime." },
+    "volumeCap": {
+      "description": "Maximum volume in percent, or \"off\" for no cap.",
+      "oneOf": [{ "type": "integer", "minimum": 1, "maximum": 100 }, { "const": "off" }]
+    },
+    "lockScreen": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "clockStyle": { "enum": ["digital", "date", "analog"] },
+        "background": { "enum": ["wallpaper", "black"] }
+      }
+    },
+    "weather": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "description": "true requires place." },
+        "unit": { "enum": ["celsius", "fahrenheit"] },
+        "place": {
+          "type": "object", "required": ["name", "latitude", "longitude"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "region": { "type": "string" },
+            "country": { "type": "string" },
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+          }
+        }
+      },
+      "if": { "properties": { "enabled": { "const": true } }, "required": ["enabled"] },
+      "then": { "required": ["place"] }
+    },
+    "catalogs": {
+      "type": "array", "maxItems": 50,
+      "items": {
+        "type": "object", "required": ["url"],
+        "properties": { "name": { "type": "string" }, "url": { "$ref": "#/$defs/httpsUrl" } }
+      }
+    },
+    "notificationSound": { "enum": ["chime", "ripple", "bell", "tap", "drop", "pop"] },
+    "kiosk": {
+      "type": "object",
+      "properties": {
+        "screenSaverMinutes": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "youtubeSameChannelRecommendations": { "type": "boolean" },
+        "youtubeRecommendAfter": { "type": "integer", "enum": [0, 3, 5, 10], "description": "Show recommendations after this many videos; 0 is off." },
+        "youtubeAutoplay": { "type": "boolean" },
+        "library": { "type": "boolean" }
+      }
+    },
+    "admin": {
+      "type": "object", "required": ["pinHash"],
+      "properties": {
+        "pinHash": {
+          "type": "string",
+          "description": "pbkdf2-sha256:<salt-hex>:<hash-hex>, PBKDF2-HMAC-SHA256 at 210000 iterations (same as the app). Salt is 8-64 bytes, hash is 32 bytes. Never a plaintext PIN.",
+          "pattern": "^pbkdf2-sha256:(?:[0-9a-f]{2}){8,64}:[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "httpsUrl": { "type": "string", "format": "uri", "pattern": "^https://[^/@\\s]+(?:[/?#]\\S*)?$" },
+    "time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+    "downtime": {
+      "type": "object", "required": ["from", "until"],
+      "properties": { "from": { "$ref": "#/$defs/time" }, "until": { "$ref": "#/$defs/time" } }
+    },
+    "packages": {
+      "type": "array", "maxItems": 500, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Za-z]\\w*(\\.[A-Za-z]\\w*)+$" }
+    }
+  }
+}

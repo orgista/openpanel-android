@@ -11,7 +11,12 @@ final class ManagedLinkPolicy {
         if (root == null || next == null || !root.isHttps() || !next.isHttps()
                 || !root.username().isEmpty() || !root.password().isEmpty()
                 || !next.username().isEmpty() || !next.password().isEmpty()) return false;
-        String site = root.topPrivateDomain();
-        return site == null ? root.host().equals(next.host()) : site.equals(next.topPrivateDomain());
+        // Same host only (owner 2026-11-15: a docs.google.com link must not reach google.com search); the bare and
+        // www. forms count as one host because sites redirect between them.
+        return withoutWww(root.host()).equals(withoutWww(next.host()));
+    }
+
+    private static String withoutWww(String host) {
+        return host.startsWith("www.") ? host.substring(4) : host;
     }
 }

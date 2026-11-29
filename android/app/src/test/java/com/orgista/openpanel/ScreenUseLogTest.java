@@ -1,6 +1,6 @@
 package com.orgista.openpanel;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.*;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -23,5 +23,16 @@ public class ScreenUseLogTest {
     public void screenOffAtTheStartCountsNothingUntilItComesOn() {
         assertEquals(50, ScreenUseLog.inUseMs(Collections.singletonList(new long[] {250, ScreenUseLog.SCREEN_ON}), 100, 300, false));
         assertEquals(0, ScreenUseLog.inUseMs(Collections.emptyList(), 100, 300, false));
+    }
+    @Test
+    public void retainsOnlyScreenKeyguardAndForegroundEvents() {
+        for (int type : new int[] {1, 15, 16, 17, 18}) assertTrue(ScreenUseLog.isRelevantEvent(type));
+        for (int type : new int[] {2, 5, 7, 11, 23}) assertFalse(ScreenUseLog.isRelevantEvent(type));
+    }
+    @Test
+    public void truncatedReplayDoesNotCarryScreenUseFromBeforeItsWindow() {
+        assertEquals(0, ScreenUseLog.inUseMs(Collections.emptyList(), 1, 100_000_000, true));
+        assertEquals(10_000, ScreenUseLog.inUseMs(Collections.singletonList(
+                new long[] {99_990_000, ScreenUseLog.UNLOCKED}), 1, 100_000_000, true));
     }
 }

@@ -33,6 +33,14 @@ public class LaunchableAppCatalogTest {
     }
 
     @Test
+    public void hidesManagementPackagesAndBothOpenPanelVariants() {
+        assertFalse(LaunchableAppCatalog.isVisiblePackage("app.xrdm.client"));
+        assertFalse(LaunchableAppCatalog.isVisiblePackage("app.revanced.android.gms"));
+        assertFalse(LaunchableAppCatalog.isVisiblePackage("com.orgista.openpanel"));
+        assertFalse(LaunchableAppCatalog.isVisiblePackage("com.orgista.openpanel.debug"));
+    }
+
+    @Test
     public void hidesProtectedAmazonAppsThatFireOsWillNotDisable() {
         assertFalse(LaunchableAppCatalog.isVisiblePackage("com.amazon.csapp"));
         assertFalse(LaunchableAppCatalog.isVisiblePackage("com.fireos.usagestats.proxy"));

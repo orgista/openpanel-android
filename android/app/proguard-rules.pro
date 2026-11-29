@@ -1,21 +1,15 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Android entry points and XML resources: generated AAPT rules.
+# Media3, Coil, OkHttp and DataStore: use the resolved libraries' consumer rules.
+# App JSON uses org.json with explicit field names, not reflective model mapping.
+# App reflection targets Android platform Bluetooth/status-bar methods only.
+# The YouTube player WebView has no JavaScript bridge to preserve.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# PdfiumAndroid 1.9.8 has no consumer rules. libpdfiumandroid.so calls FindClass
+# and NewObject with these names/signatures; other members can still optimize.
+-keep,allowoptimization class com.shockwave.pdfium.util.Size {
+    public <init>(int, int);
+}
+-keep,allowoptimization class com.shockwave.pdfium.PdfPasswordException {
+    public <init>(java.lang.String);
+}
+# PdfiumCore's native method names are covered by the optimized Android defaults.

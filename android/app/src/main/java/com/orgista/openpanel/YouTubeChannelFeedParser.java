@@ -88,6 +88,8 @@ final class YouTubeChannelFeedParser {
                 if (!channelId.equals(entryChannelId) || !VIDEO_ID.matcher(videoId).matches()) continue;
                 if (!seenVideoIds.add(videoId)) continue;
 
+                String link = firstAttribute(entry, "link", "href");
+                if (link.contains("/shorts/")) continue;
                 String title = firstText(entry, "title");
                 String publishedAt = firstText(entry, "published");
                 String thumbnailUrl = firstAttribute(entry, "thumbnail", "url");

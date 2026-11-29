@@ -1,17 +1,29 @@
 package com.orgista.openpanel;
 
+import android.content.Intent;
+
 public final class ManagedLinkActivity extends SafeBrowserActivity {
     @Override protected boolean managedLink() { return true; }
 
-    private String initial;
-    private boolean checked;
+    private volatile String initial;
+    private volatile boolean checked;
 
     private String approvedUrl() {
         if (checked) return initial;
-        checked = true;
         String url = getIntent() != null ? getIntent().getDataString() : null;
         initial = url != null && (ManagedSettingsFile.containsLink(this, url) || LocalLinks.contains(LocalLinks.load(this), url)) ? url : null;
+        checked = true;
         return initial;
+    }
+
+    // The approved-link check can read the managed settings file, so it runs off the main thread.
+    @Override protected void loadIntent(Intent intent) {
+        new Thread(() -> {
+            approvedUrl();
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed()) super.loadIntent(intent);
+            });
+        }, "ManagedLinkCheck").start();
     }
 
     @Override protected boolean isAllowed(String url) {

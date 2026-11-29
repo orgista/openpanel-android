@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "profile": "Room 12 tablets",
+  "revision": 3,
+  "tablet": { "name": "Room 12", "icon": "rocket", "color": "#597a96" },
+  "seasons": [{ "name": "Winter", "from": "12-01", "wallpapers": ["icekingdom", "file:winter-1.jpg"] },
+    { "name": "Summer", "from": "06-01", "wallpapers": ["reef", "ocean"] }],
+  "links": [{ "title": "Library", "url": "https://example.org/library" }],
+  "youtubeChannels": ["UC1234567890123456789012"],
+  "timeLimits": { "weekdayMinutes": 90, "weekendMinutes": 180, "earnedCapMinutes": 60 },
+  "quizzes": [{ "name": "Numbers", "reward": 15,
+    "questions": [{ "q": "What is one plus one?", "answers": ["Two", "Three"], "correct": 0 }] }],
+  "apps": { "allowed": ["com.android.calculator2", "org.example.reader"], "hidden": ["com.example.settingsgame"] },
+  "downtime": { "from": "20:00", "until": "07:00" },
+  "volumeCap": 60,
+  "lockScreen": { "enabled": true, "clockStyle": "digital", "background": "black" },
+  "weather": {
+    "enabled": true,
+    "unit": "celsius",
+    "place": { "name": "Oslo", "region": "Oslo", "country": "Norway", "latitude": 59.9139, "longitude": 10.7522 }
+  },
+  "catalogs": [{ "name": "Standard Ebooks", "url": "https://standardebooks.org/feeds/opds" }],
+  "notificationSound": "chime",
+  "kiosk": { "screenSaverMinutes": 8, "youtubeSameChannelRecommendations": false, "youtubeRecommendAfter": 5, "youtubeAutoplay": false, "library": true },
+  "admin": { "pinHash": "pbkdf2-sha256:00112233445566778899aabbccddeeff:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
+}

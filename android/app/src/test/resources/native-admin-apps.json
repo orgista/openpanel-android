@@ -1,0 +1,188 @@
+{
+  "installed": [
+    {
+      "packageName": "com.example.game",
+      "label": "Game",
+      "system": false,
+      "permitted": false
+    },
+    {
+      "packageName": "com.example.reader",
+      "label": "Reader",
+      "system": false,
+      "permitted": true
+    },
+    {
+      "packageName": "com.android.camera",
+      "label": "Camera",
+      "system": true,
+      "permitted": true
+    },
+    {
+      "packageName": "com.android.chrome",
+      "label": "Browser",
+      "system": false,
+      "permitted": true
+    },
+    {
+      "packageName": "com.teslacoilsw.launcher",
+      "label": "Launcher",
+      "system": false,
+      "permitted": true
+    },
+    {
+      "packageName": "app.xrdm.client",
+      "label": "Management",
+      "system": false,
+      "permitted": true
+    }
+  ],
+  "cases": [
+    {
+      "name": "standalone",
+      "mode": "standalone",
+      "arborManaged": false,
+      "debug": false,
+      "hidden": [],
+      "managedAllowed": null,
+      "managedHidden": [],
+      "shown": [
+        "com.example.game",
+        "com.example.reader"
+      ],
+      "available": [],
+      "emptyLockTaskPolicy": false
+    },
+    {
+      "name": "local hidden",
+      "mode": "standalone",
+      "arborManaged": false,
+      "debug": false,
+      "hidden": [
+        "com.example.game"
+      ],
+      "managedAllowed": null,
+      "managedHidden": [],
+      "shown": [
+        "com.example.reader"
+      ],
+      "available": [
+        "com.example.game"
+      ],
+      "emptyLockTaskPolicy": false
+    },
+    {
+      "name": "managed allow overrides local hide",
+      "mode": "standalone",
+      "arborManaged": false,
+      "debug": false,
+      "hidden": [
+        "com.example.game"
+      ],
+      "managedAllowed": [
+        "com.example.game"
+      ],
+      "managedHidden": [],
+      "shown": [
+        "com.example.game"
+      ],
+      "available": [
+        "com.example.reader"
+      ],
+      "emptyLockTaskPolicy": false
+    },
+    {
+      "name": "managed hidden wins",
+      "mode": "standalone",
+      "arborManaged": false,
+      "debug": false,
+      "hidden": [],
+      "managedAllowed": [
+        "com.example.game"
+      ],
+      "managedHidden": [
+        "com.example.game"
+      ],
+      "shown": [],
+      "available": [
+        "com.example.game",
+        "com.example.reader"
+      ],
+      "emptyLockTaskPolicy": false
+    },
+    {
+      "name": "companion uses populated policy",
+      "mode": "companion",
+      "arborManaged": false,
+      "debug": false,
+      "hidden": [],
+      "managedAllowed": null,
+      "managedHidden": [],
+      "shown": [
+        "com.example.reader"
+      ],
+      "available": [],
+      "emptyLockTaskPolicy": false
+    },
+    {
+      "name": "managed companion empty policy",
+      "mode": "companion",
+      "arborManaged": true,
+      "debug": false,
+      "hidden": [],
+      "managedAllowed": null,
+      "managedHidden": [],
+      "shown": [],
+      "available": [],
+      "emptyLockTaskPolicy": true
+    },
+    {
+      "name": "unmanaged companion fallback",
+      "mode": "companion",
+      "arborManaged": false,
+      "debug": false,
+      "hidden": [],
+      "managedAllowed": null,
+      "managedHidden": [],
+      "shown": [
+        "com.example.game",
+        "com.example.reader"
+      ],
+      "available": [],
+      "emptyLockTaskPolicy": true
+    },
+    {
+      "name": "debug companion fallback",
+      "mode": "companion",
+      "arborManaged": true,
+      "debug": true,
+      "hidden": [],
+      "managedAllowed": null,
+      "managedHidden": [],
+      "shown": [
+        "com.example.game",
+        "com.example.reader"
+      ],
+      "available": [],
+      "emptyLockTaskPolicy": true
+    },
+    {
+      "name": "standalone config does not imply ArborXR",
+      "mode": "companion",
+      "arborManaged": false,
+      "debug": false,
+      "hidden": [],
+      "managedAllowed": [
+        "com.example.game"
+      ],
+      "managedHidden": [],
+      "shown": [
+        "com.example.game"
+      ],
+      "available": [
+        "com.example.reader"
+      ],
+      "emptyLockTaskPolicy": true
+    }
+  ]
+}

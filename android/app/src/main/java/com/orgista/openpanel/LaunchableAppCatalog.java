@@ -16,8 +16,11 @@ final class LaunchableAppCatalog {
     /** Installed admin/recovery packages that must never become child-facing tiles. */
     private static final Set<String> HIDDEN_PACKAGES = Collections.unmodifiableSet(
         new HashSet<>(Arrays.asList(
+            "app.xrdm.client",
+            "app.revanced.android.gms",
+            "com.orgista.openpanel",
+            "com.orgista.openpanel.debug",
             "com.teslacoilsw.launcher",
-            "com.netflix.mediaclient",
             "com.netflix.ninja",
             "com.spotify.music",
             "com.aurora.store",

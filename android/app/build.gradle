@@ -1,5 +1,6 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 def openPanelSigningValue = { String name ->
     def value = project.findProperty(name)
@@ -19,19 +20,24 @@ def openPanelReleaseSigningReady = openPanelReleaseStoreFile &&
         openPanelReleaseKeyAlias &&
         openPanelReleaseKeyPassword
 
+// Emulator-only opt-ins; production release signing remains mandatory by default.
+def openPanelMinifiedTest = providers.gradleProperty('openPanelMinifiedTest').orNull == 'true'
+def openPanelUnsignedRelease = providers.gradleProperty('openPanelUnsignedRelease').orNull == 'true'
+
 android {
+    testBuildType = openPanelMinifiedTest ? 'minified' : 'debug'
     namespace = "com.orgista.openpanel"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.orgista.openpanel"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 114
-        versionName "1.1.105"
+        versionCode 134
+        versionName "1.1.125"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders = [openPanelAppLabel: "OpenPanel"]
         aaptOptions {
-             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Files and dirs to omit from the packaged assets dir.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
@@ -49,6 +55,7 @@ android {
         // Generate BuildConfig so native code can read VERSION_NAME/APPLICATION_ID
         // instead of hardcoding them (AGP 8 disables this feature by default).
         buildConfig true
+        compose true
     }
     packagingOptions {
         resources.excludes += ['META-INF/LICENSE.md', 'META-INF/LICENSE-notice.md']
@@ -72,10 +79,23 @@ android {
             manifestPlaceholders.openPanelAppLabel = "OpenPanel Debug"
         }
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            if (openPanelReleaseSigningReady) {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (!openPanelUnsignedRelease && openPanelReleaseSigningReady) {
                 signingConfig signingConfigs.release
+            }
+        }
+        if (openPanelMinifiedTest) {
+            minified {
+                initWith release
+                debuggable false
+                applicationIdSuffix ".debug"
+                versionNameSuffix "-minified"
+                manifestPlaceholders.openPanelAppLabel = "OpenPanel Minified"
+                signingConfig signingConfigs.debug
+                matchingFallbacks = ['release']
+                testProguardFiles 'proguard-test-rules.pro'
             }
         }
     }
@@ -83,20 +103,38 @@ android {
 
 repositories {
     flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+        dirs 'libs'
     }
 }
 
 dependencies {
+    def composeBom = platform('androidx.compose:compose-bom:2026.06.01')
+    implementation composeBom
+    androidTestImplementation composeBom
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.window:window-core:1.5.0'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    implementation 'androidx.tv:tv-material:1.1.0'
+    implementation "androidx.activity:activity-compose:$androidxActivityVersion"
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0'
+    implementation 'androidx.navigation3:navigation3-runtime:1.0.1'
+    implementation 'androidx.navigation3:navigation3-ui:1.0.1'
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'io.coil-kt.coil3:coil-compose:3.3.0'
+    implementation 'io.coil-kt.coil3:coil-network-okhttp:3.3.0'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'com.squareup.okio:okio:3.9.0'
-    implementation project(':capacitor-android')
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation 'androidx.datastore:datastore-preferences:1.1.7'
     implementation 'androidx.fragment:fragment-ktx:1.8.9'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.10.0'
     implementation 'androidx.media3:media3-common-ktx:1.10.0'
@@ -109,12 +147,16 @@ dependencies {
     implementation 'org.readium.kotlin-toolkit:readium-adapter-exoplayer:3.3.0'
     implementation 'org.readium.kotlin-toolkit:readium-adapter-pdfium:3.3.0'
     testImplementation "junit:junit:$junitVersion"
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    testImplementation 'com.squareup.okhttp3:okhttp-tls:4.12.0'
+    androidTestImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    androidTestImplementation 'com.squareup.okhttp3:okhttp-tls:4.12.0'
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-    implementation project(':capacitor-cordova-android-plugins')
+    androidTestImplementation "androidx.test.espresso:espresso-intents:$androidxEspressoCoreVersion"
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
 }
-
-apply from: 'capacitor.build.gradle'
 
 try {
     def servicesJSON = file('google-services.json')
@@ -128,6 +170,7 @@ try {
 tasks.register("verifyOpenPanelReleaseSigning") {
     group = "verification"
     description = "Fails release builds unless OpenPanel release signing inputs are present and the keystore file exists."
+    onlyIf { !openPanelUnsignedRelease }
     doLast {
         def missing = []
         if (!openPanelReleaseStoreFile) missing << "OPENPANEL_KEYSTORE_FILE"
@@ -147,4 +190,8 @@ tasks.matching { task ->
     task.name in ["assembleRelease", "bundleRelease", "packageRelease", "signReleaseBundle"]
 }.configureEach {
     dependsOn tasks.named("verifyOpenPanelReleaseSigning")
+}
+
+if (openPanelMinifiedTest) {
+    apply from: rootProject.file('../scripts/r8-test-api.gradle')
 }

@@ -4,9 +4,13 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ManagedLinkPolicyTest {
-    @Test public void permitsOnlyEncryptedPagesWithinTheRegistrableSite() {
+    @Test public void permitsOnlyEncryptedPagesOnTheSameHost() {
         String root = "https://learn.example.co.uk/start";
-        assertTrue(ManagedLinkPolicy.isAllowed(root, "https://media.example.co.uk/page"));
+        assertTrue(ManagedLinkPolicy.isAllowed(root, "https://learn.example.co.uk/lesson/2"));
+        assertFalse(ManagedLinkPolicy.isAllowed(root, "https://media.example.co.uk/page"));
+        assertFalse(ManagedLinkPolicy.isAllowed("https://docs.google.com/d/1", "https://www.google.com/search?q=x"));
+        assertTrue(ManagedLinkPolicy.isAllowed("https://example.com", "https://www.example.com/page"));
+        assertTrue(ManagedLinkPolicy.isAllowed("https://www.example.com", "https://example.com/page"));
         assertFalse(ManagedLinkPolicy.isAllowed(root, "https://other.co.uk"));
         assertFalse(ManagedLinkPolicy.isAllowed(root, "https://example.co.uk.evil.com"));
         assertFalse(ManagedLinkPolicy.isAllowed(root, "https://user:password@example.co.uk"));
