@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.os.UserManager;
 import android.util.Log;
 
 import java.util.Arrays;
@@ -28,7 +29,20 @@ final class KioskLock {
     static final int UPDATE_WINDOW_START_MINUTE = 2 * 60;
     static final int UPDATE_WINDOW_END_MINUTE = 5 * 60;
 
+    // Device policy persists across processes except the keyguard flag, which a
+    // reboot (a new process) resets, so one successful pass per process holds.
+    private static volatile boolean lockdownApplied;
+
     private KioskLock() {}
+
+    static boolean isLockdownApplied() {
+        return lockdownApplied;
+    }
+
+    /** Call after undoing any part of the lockdown so the next auto-pin applies it again. */
+    static void markLockdownStale() {
+        lockdownApplied = false;
+    }
 
     private static DevicePolicyManager dpm(Context context) {
         return (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -69,10 +83,17 @@ final class KioskLock {
             try { dpm.setKeyguardDisabled(admin, KioskState.isKeyguardDisabled(context)); }
             catch (Exception ignored) {}
             disablePlayProtectVerifier(context);
+            // Time limits count per calendar day, so the date must not be changeable on the tablet.
+            try {
+                dpm.addUserRestriction(admin, UserManager.DISALLOW_CONFIG_DATE_TIME);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) dpm.setAutoTimeEnabled(admin, true);
+                else dpm.setAutoTimeRequired(admin, true);
+            } catch (Exception error) { Log.w(LOG_TAG, "Could not lock date and time", error); }
             // Android updates install overnight, never mid-play and never as a prompt a child can tap.
             try { dpm.setSystemUpdatePolicy(admin, SystemUpdatePolicy.createWindowedInstallPolicy(
                 UPDATE_WINDOW_START_MINUTE, UPDATE_WINDOW_END_MINUTE)); }
             catch (Exception error) { Log.w(LOG_TAG, "Could not set the system update window", error); }
+            lockdownApplied = true;
             return true;
         } catch (Exception error) {
             Log.w(LOG_TAG, "applyDeviceOwnerLockdown failed", error);
@@ -136,6 +157,7 @@ final class KioskLock {
 
     /** Re-enable the status bar when leaving the kiosk (Device Owner only). */
     static void releaseStatusBar(Context context) {
+        markLockdownStale();
         DevicePolicyManager dpm = dpm(context);
         String self = context.getPackageName();
         if (dpm == null || !dpm.isDeviceOwnerApp(self)) return;

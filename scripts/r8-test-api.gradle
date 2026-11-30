@@ -1,0 +1,57 @@
+// In-process tests are a second APK: preserve only the JVM API they call in the app APK.
+// Compilation uses pre-R8 app classes, so this dependency does not create a task cycle.
+// Boundary names must also stay stable: synthesized Kotlin default methods are not fully remapped across APKs.
+def appCompile = ['compileMinifiedKotlin', 'compileMinifiedJavaWithJavac']
+def testCompile = ['compileMinifiedAndroidTestKotlin', 'compileMinifiedAndroidTestJavaWithJavac']
+def generatedRules = layout.buildDirectory.file('generated/r8-test-api/rules.pro')
+def scanner = rootProject.file('../scripts/R8TestApi.java')
+def generateRules = tasks.register('generateMinifiedTestApi') {
+    dependsOn appCompile + testCompile + ['processMinifiedResources']
+    inputs.file scanner
+    inputs.files providers.provider { configurations.minifiedRuntimeClasspath }, providers.provider { configurations.minifiedAndroidTestRuntimeClasspath }
+    inputs.files(appCompile.collect { name -> providers.provider { tasks.named(name).get().destinationDirectory.get().asFile } })
+    inputs.files(testCompile.collect { name -> providers.provider { tasks.named(name).get().destinationDirectory.get().asFile } })
+    inputs.file providers.provider { tasks.named('processMinifiedResources').get().getRClassOutputJar().get().asFile }
+    outputs.file generatedRules
+    doLast {
+        def output = generatedRules.get().asFile
+        output.parentFile.mkdirs()
+        def appPaths = new File(output.parentFile, 'app-classpath.txt')
+        def testPaths = new File(output.parentFile, 'test-classpath.txt')
+        appPaths.text = (configurations.minifiedRuntimeClasspath.files + appCompile.collect { tasks.named(it).get().destinationDirectory.get().asFile } +
+                [tasks.named('processMinifiedResources').get().getRClassOutputJar().get().asFile])
+                .collect { it.absolutePath }.sort().join('\n') + '\n'
+        testPaths.text = (configurations.minifiedAndroidTestRuntimeClasspath.files + testCompile.collect { tasks.named(it).get().destinationDirectory.get().asFile })
+                .collect { it.absolutePath }.sort().join('\n') + '\n'
+        project.exec {
+            commandLine new File(System.getProperty('java.home'), 'bin/java'), scanner,
+                    appPaths, testPaths, output
+        }
+    }
+}
+androidComponents.onVariants(androidComponents.selector().withBuildType('minified')) { variant ->
+    variant.proguardFiles.add(generateRules.map { generatedRules.get() })
+}
+
+// Both APKs share one classloader. Independent L8 subsets can assign the same
+// shortened name to different java.time types; use the same reachable API in both.
+tasks.matching { it.name in ['l8DexDesugarLibMinified', 'l8DexDesugarLibMinifiedAndroidTest'] }.configureEach {
+    dexFiles.setFrom(tasks.named('minifyMinifiedWithR8').flatMap { it.outputDex },
+            tasks.named('minifyMinifiedAndroidTestWithR8').flatMap { it.outputDex })
+}
+def verifyDesugar = tasks.register('verifyMinifiedDesugarLibraries') {
+    def appDex = providers.provider { tasks.named('l8DexDesugarLibMinified').get().desugarLibDex.get().asFile }
+    def testDex = providers.provider { tasks.named('l8DexDesugarLibMinifiedAndroidTest').get().desugarLibDex.get().asFile }
+    dependsOn 'l8DexDesugarLibMinified', 'l8DexDesugarLibMinifiedAndroidTest'
+    inputs.dir appDex
+    inputs.dir testDex
+    doLast {
+        def appFiles = fileTree(appDex.get()).matching { include '*.dex' }.files.sort { it.name }
+        def testFiles = fileTree(testDex.get()).matching { include '*.dex' }.files.sort { it.name }
+        if (appFiles.empty || appFiles*.name != testFiles*.name ||
+                !appFiles.indices.every { Arrays.equals(appFiles[it].bytes, testFiles[it].bytes) }) {
+            throw new GradleException('The minified app and instrumentation APK must have identical desugared-library DEX.')
+        }
+    }
+}
+tasks.matching { it.name in ['assembleMinified', 'assembleMinifiedAndroidTest'] }.configureEach { dependsOn verifyDesugar }

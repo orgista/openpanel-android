@@ -1,0 +1,14 @@
+{
+  "openpanel.standalone.onboarded.v1": "1",
+  "openpanel.quizzes.v1": "[{\"name\":\"Fixture quiz\",\"reward\":5,\"questions\":[{\"q\":\"Two plus two?\",\"answers\":[\"Four\",\"Five\"],\"correct\":0}]}]",
+  "openpanel.earned-time.v1": "{\"day\":\"2026-10-27\",\"minutes\":12,\"awardedMinutes\":20,\"claims\":[\"quiz:fixture\",\"video:fixture\"]}",
+  "openpanel.youtube.v2": "[{\"kind\":\"video\",\"sourceId\":\"dQw4w9WgXcQ\",\"sourceLabel\":\"dQw4w9WgXcQ\",\"id\":\"video:dQw4w9WgXcQ\",\"title\":\"Approved fixture video\",\"addedAt\":1795788124460}]",
+  "openpanel.diagnostics.v1": "[{\"id\":\"1795788124018-0\",\"timestamp\":1795788124018,\"level\":\"info\",\"message\":\"OpenPanel started\"},{\"id\":\"1795788124022-1\",\"timestamp\":1795788124022,\"level\":\"info\",\"message\":\"OpenPanel page shown\",\"details\":\"{\\\"persisted\\\":false}\"}]",
+  "openpanel.admin.throttle.v1": "{\"failed\":0,\"lockedUntil\":0}",
+  "openpanel.adminSettings.v1": "{\"tabletName\":\"Fixture tablet\",\"hiddenAppIds\":[],\"wallpaperId\":\"mist\",\"libraryEnabled\":false}",
+  "openpanel.appMode.v1": "standalone",
+  "openpanel.admin.v1": "{\"salt\":\"13ef3d1c711a3bea3e18c2f4c6cf1b3e\",\"pinHash\":\"3564c795e1b8e0e24069d935b9b4fa2f873717801d40e13bcfc5b9b3bda2482f\",\"question\":\"What city were you born in?\",\"answerHash\":\"0b1f3d7b4c1dd5db921dbe731bc8f0dc805829e33f20c096430335260e87a188\"}",
+  "openpanel.kid-pin.v1": "{\"salt\":\"3abfd920d864c6b82a559cfd58841b54\",\"pinHash\":\"ea40577b114ef893162018a2d38b2ac8373e8ac6e6e46988ed83eb89b057783e\"}",
+  "openpanel.time-limits.v1": "{\"weekdayMinutes\":45,\"weekendMinutes\":60,\"earnedCapMinutes\":60,\"quizBreakMinutes\":0,\"downtimeEnabled\":true,\"start\":\"23:45\",\"end\":\"00:15\"}",
+  "openpanel.time-usage.v1": "{\"day\":\"2026-10-27\",\"usedMs\":123456,\"now\":1795788124460,\"monotonic\":null,\"boot\":null,\"observing\":false,\"extraMs\":900000,\"downtimeOverrideUntil\":0,\"endedForDay\":false,\"warned\":false}"
+}

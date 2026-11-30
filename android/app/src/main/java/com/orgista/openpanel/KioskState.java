@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 
-/** Persistent native kiosk state shared by MainActivity and the Capacitor bridge. */
+/** Persistent native kiosk state shared by MainActivity and native screens. */
 final class KioskState {
     static final String MODE_COMPANION = "companion";
     static final String MODE_STANDALONE = "standalone";
@@ -16,6 +16,8 @@ final class KioskState {
     private static final String KEY_KEYGUARD_DISABLED = "keyguardDisabled";
     private static final String KEY_VOLUME_LIMIT_ENABLED = "volumeLimitEnabled";
     private static final String KEY_VOLUME_LIMIT_PERCENT = "volumeLimitPercent";
+
+    private static final String KEY_MANAGED_VOLUME_LIMIT = "managedVolumeLimitPercent";
 
     private KioskState() {}
 
@@ -56,6 +58,25 @@ final class KioskState {
 
     static void setKeyguardDisabled(Context context, boolean disabled) {
         preferences(context).edit().putBoolean(KEY_KEYGUARD_DISABLED, disabled).apply();
+    }
+
+    static boolean setManagedVolumeLimit(Context context, Boolean enabled, Integer percent) {
+        int managed = ManagedConfigPolicy.volumeLimit(enabled, percent);
+        SharedPreferences.Editor editor = preferences(context).edit();
+        if (managed == -1) editor.remove(KEY_MANAGED_VOLUME_LIMIT);
+        else editor.putInt(KEY_MANAGED_VOLUME_LIMIT, managed);
+        // Finish the disk write before acknowledging a managed config application.
+        return editor.commit();
+    }
+
+    static boolean isEffectiveVolumeLimitEnabled(Context context) {
+        return getEffectiveVolumeLimitPercent(context) > 0;
+    }
+
+    static int getEffectiveVolumeLimitPercent(Context context) {
+        int managed = preferences(context).getInt(KEY_MANAGED_VOLUME_LIMIT, -1);
+        int local = isVolumeLimitEnabled(context) ? getVolumeLimitPercent(context) : 0;
+        return ManagedConfigPolicy.effectiveVolumeLimit(managed, local);
     }
 
     static boolean isVolumeLimitEnabled(Context context) {

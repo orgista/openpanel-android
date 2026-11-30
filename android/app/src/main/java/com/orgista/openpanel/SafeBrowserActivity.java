@@ -182,7 +182,7 @@ public class SafeBrowserActivity extends AppCompatActivity {
 
     protected String initialUrl(String requested) { return SafeBrowserPolicy.initialUrl(requested); }
 
-    private void loadIntent(Intent intent) {
+    protected void loadIntent(Intent intent) {
         Uri requested = intent != null ? intent.getData() : null;
         String requestedUrl = requested != null ? requested.toString() : null;
         if (requestedUrl != null && !isAllowed(requestedUrl)) blockedMessage();

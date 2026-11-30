@@ -1,0 +1,427 @@
+[
+  {
+    "name": "all fields",
+    "raw": "{\"version\":2,\"tablet\":{\"name\":\"Panel\",\"icon\":\"rocket\",\"color\":\"#597a96\"},\"links\":[{\"title\":\"Site\",\"url\":\"https://example.org/\"}],\"youtubeChannels\":[\"UC1234567890123456789012\"],\"timeLimits\":{\"weekdayMinutes\":60,\"weekendMinutes\":120,\"earnedCapMinutes\":60,\"quizBreakMinutes\":20,\"downtime\":{\"from\":\"20:00\",\"until\":\"07:00\"}},\"seasons\":[{\"name\":\"Winter\",\"from\":\"12-01\",\"wallpapers\":[\"file:snow.jpg\",\"mist\"]}],\"quizzes\":[{\"name\":\"Numbers\",\"reward\":5,\"questions\":[{\"q\":\"Two plus two?\",\"answers\":[\"3\",\"4\"],\"correct\":1}]}],\"profile\":\"family\",\"revision\":1,\"apps\":{\"allowed\":[\"org.example.app\"],\"hidden\":[]},\"downtime\":{\"from\":\"20:00\",\"until\":\"07:00\"},\"volumeCap\":\"off\",\"lockScreen\":{\"enabled\":true,\"clockStyle\":\"date\",\"background\":\"wallpaper\"},\"weather\":{\"enabled\":true,\"unit\":\"celsius\",\"place\":{\"name\":\"Oslo\",\"latitude\":59.9,\"longitude\":10.7}},\"catalogs\":[{\"url\":\"https://example.org/opds\",\"name\":\"Books\"}],\"notificationSound\":\"chime\",\"admin\":{\"pinHash\":\"pbkdf2-sha256:00000000000000000000000000000000:0000000000000000000000000000000000000000000000000000000000000000\"},\"kiosk\":{\"screenSaverMinutes\":8,\"youtubeRecommendAfter\":3,\"youtubeSameChannelRecommendations\":true,\"youtubeAutoplay\":false,\"library\":true}}",
+    "valid": true
+  },
+  {
+    "name": "v1 unknown v2 fields",
+    "raw": "{\"version\":1,\"weather\":null,\"apps\":\"ignored\"}",
+    "valid": true
+  },
+  {
+    "name": "unknown future",
+    "raw": "{\"version\":2,\"future\":true,\"tablet\":{\"future\":true}}",
+    "valid": true
+  },
+  {
+    "name": "invalid envelope None",
+    "raw": "null",
+    "valid": false
+  },
+  {
+    "name": "invalid envelope []",
+    "raw": "[]",
+    "valid": false
+  },
+  {
+    "name": "invalid envelope {}",
+    "raw": "{}",
+    "valid": false
+  },
+  {
+    "name": "invalid envelope True",
+    "raw": "true",
+    "valid": false
+  },
+  {
+    "name": "invalid envelope 2",
+    "raw": "2",
+    "valid": false
+  },
+  {
+    "name": "invalid envelope {'version': '2'}",
+    "raw": "{\"version\":\"2\"}",
+    "valid": false
+  },
+  {
+    "name": "invalid envelope {'version': 3}",
+    "raw": "{\"version\":3}",
+    "valid": false
+  },
+  {
+    "name": "null tablet",
+    "raw": "{\"version\":2,\"tablet\":null}",
+    "valid": false
+  },
+  {
+    "name": "null links",
+    "raw": "{\"version\":2,\"links\":null}",
+    "valid": false
+  },
+  {
+    "name": "null youtubeChannels",
+    "raw": "{\"version\":2,\"youtubeChannels\":null}",
+    "valid": false
+  },
+  {
+    "name": "null timeLimits",
+    "raw": "{\"version\":2,\"timeLimits\":null}",
+    "valid": false
+  },
+  {
+    "name": "null seasons",
+    "raw": "{\"version\":2,\"seasons\":null}",
+    "valid": false
+  },
+  {
+    "name": "null quizzes",
+    "raw": "{\"version\":2,\"quizzes\":null}",
+    "valid": false
+  },
+  {
+    "name": "null profile",
+    "raw": "{\"version\":2,\"profile\":null}",
+    "valid": false
+  },
+  {
+    "name": "null revision",
+    "raw": "{\"version\":2,\"revision\":null}",
+    "valid": false
+  },
+  {
+    "name": "null apps",
+    "raw": "{\"version\":2,\"apps\":null}",
+    "valid": false
+  },
+  {
+    "name": "null downtime",
+    "raw": "{\"version\":2,\"downtime\":null}",
+    "valid": false
+  },
+  {
+    "name": "null volumeCap",
+    "raw": "{\"version\":2,\"volumeCap\":null}",
+    "valid": false
+  },
+  {
+    "name": "null lockScreen",
+    "raw": "{\"version\":2,\"lockScreen\":null}",
+    "valid": false
+  },
+  {
+    "name": "null weather",
+    "raw": "{\"version\":2,\"weather\":null}",
+    "valid": false
+  },
+  {
+    "name": "null catalogs",
+    "raw": "{\"version\":2,\"catalogs\":null}",
+    "valid": false
+  },
+  {
+    "name": "null notificationSound",
+    "raw": "{\"version\":2,\"notificationSound\":null}",
+    "valid": false
+  },
+  {
+    "name": "null admin",
+    "raw": "{\"version\":2,\"admin\":null}",
+    "valid": false
+  },
+  {
+    "name": "null kiosk",
+    "raw": "{\"version\":2,\"kiosk\":null}",
+    "valid": false
+  },
+  {
+    "name": "invalid tablet 0",
+    "raw": "{\"version\":2,\"tablet\":{\"name\":1}}",
+    "valid": false
+  },
+  {
+    "name": "invalid tablet 1",
+    "raw": "{\"version\":2,\"tablet\":{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxx\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid tablet 2",
+    "raw": "{\"version\":2,\"tablet\":{\"icon\":\"invalid\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid tablet 3",
+    "raw": "{\"version\":2,\"tablet\":{\"color\":\"red\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid apps 0",
+    "raw": "{\"version\":2,\"apps\":{\"allowed\":[\"invalid\"]}}",
+    "valid": false
+  },
+  {
+    "name": "invalid apps 1",
+    "raw": "{\"version\":2,\"apps\":{\"hidden\":\"org.example.app\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid timeLimits 0",
+    "raw": "{\"version\":2,\"timeLimits\":{\"weekdayMinutes\":\"60\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid timeLimits 1",
+    "raw": "{\"version\":2,\"timeLimits\":{\"weekdayMinutes\":true}}",
+    "valid": false
+  },
+  {
+    "name": "invalid timeLimits 2",
+    "raw": "{\"version\":2,\"timeLimits\":{\"weekdayMinutes\":-1}}",
+    "valid": false
+  },
+  {
+    "name": "invalid timeLimits 3",
+    "raw": "{\"version\":2,\"timeLimits\":{\"weekdayMinutes\":1441}}",
+    "valid": false
+  },
+  {
+    "name": "invalid timeLimits 4",
+    "raw": "{\"version\":2,\"timeLimits\":{\"weekdayMinutes\":1.5}}",
+    "valid": false
+  },
+  {
+    "name": "invalid timeLimits 5",
+    "raw": "{\"version\":2,\"timeLimits\":{\"earnedCapMinutes\":-1}}",
+    "valid": false
+  },
+  {
+    "name": "invalid timeLimits 6",
+    "raw": "{\"version\":2,\"timeLimits\":{\"quizBreakMinutes\":10}}",
+    "valid": false
+  },
+  {
+    "name": "invalid timeLimits 7",
+    "raw": "{\"version\":2,\"timeLimits\":{\"downtime\":{\"from\":\"20:60\",\"until\":\"07:00\"}}}",
+    "valid": false
+  },
+  {
+    "name": "invalid profile 0",
+    "raw": "{\"version\":2,\"profile\":\"\"}",
+    "valid": false
+  },
+  {
+    "name": "invalid profile 1",
+    "raw": "{\"version\":2,\"profile\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+    "valid": false
+  },
+  {
+    "name": "invalid profile 2",
+    "raw": "{\"version\":2,\"profile\":false}",
+    "valid": false
+  },
+  {
+    "name": "invalid revision 0",
+    "raw": "{\"version\":2,\"revision\":true}",
+    "valid": false
+  },
+  {
+    "name": "invalid revision 1",
+    "raw": "{\"version\":2,\"revision\":-1}",
+    "valid": false
+  },
+  {
+    "name": "invalid revision 2",
+    "raw": "{\"version\":2,\"revision\":1.5}",
+    "valid": false
+  },
+  {
+    "name": "invalid revision 3",
+    "raw": "{\"version\":2,\"revision\":9007199254740992}",
+    "valid": false
+  },
+  {
+    "name": "invalid downtime 0",
+    "raw": "{\"version\":2,\"downtime\":{\"from\":20,\"until\":\"07:00\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid downtime 1",
+    "raw": "{\"version\":2,\"downtime\":{\"from\":\"20:00\",\"until\":\"7:00\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid volumeCap 0",
+    "raw": "{\"version\":2,\"volumeCap\":true}",
+    "valid": false
+  },
+  {
+    "name": "invalid volumeCap 1",
+    "raw": "{\"version\":2,\"volumeCap\":0}",
+    "valid": false
+  },
+  {
+    "name": "invalid volumeCap 2",
+    "raw": "{\"version\":2,\"volumeCap\":101}",
+    "valid": false
+  },
+  {
+    "name": "invalid lockScreen 0",
+    "raw": "{\"version\":2,\"lockScreen\":{\"enabled\":\"false\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid lockScreen 1",
+    "raw": "{\"version\":2,\"lockScreen\":{\"clockStyle\":1}}",
+    "valid": false
+  },
+  {
+    "name": "invalid lockScreen 2",
+    "raw": "{\"version\":2,\"lockScreen\":{\"background\":\"other\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid weather 0",
+    "raw": "{\"version\":2,\"weather\":{\"enabled\":\"false\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid weather 1",
+    "raw": "{\"version\":2,\"weather\":{\"enabled\":true}}",
+    "valid": false
+  },
+  {
+    "name": "invalid weather 2",
+    "raw": "{\"version\":2,\"weather\":{\"unit\":\"kelvin\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid weather 3",
+    "raw": "{\"version\":2,\"weather\":{\"place\":{\"name\":\"\",\"latitude\":0,\"longitude\":0}}}",
+    "valid": false
+  },
+  {
+    "name": "invalid weather 4",
+    "raw": "{\"version\":2,\"weather\":{\"place\":{\"name\":\"Town\",\"latitude\":\"90\",\"longitude\":0}}}",
+    "valid": false
+  },
+  {
+    "name": "invalid weather 5",
+    "raw": "{\"version\":2,\"weather\":{\"place\":{\"name\":\"Town\",\"latitude\":0,\"longitude\":181}}}",
+    "valid": false
+  },
+  {
+    "name": "invalid catalogs 0",
+    "raw": "{\"version\":2,\"catalogs\":[null]}",
+    "valid": false
+  },
+  {
+    "name": "invalid catalogs 1",
+    "raw": "{\"version\":2,\"catalogs\":[{\"url\":\"http://example.org\"}]}",
+    "valid": false
+  },
+  {
+    "name": "invalid catalogs 2",
+    "raw": "{\"version\":2,\"catalogs\":[{\"url\":\"https://example.org\",\"name\":false}]}",
+    "valid": false
+  },
+  {
+    "name": "invalid links 0",
+    "raw": "{\"version\":2,\"links\":[null]}",
+    "valid": false
+  },
+  {
+    "name": "invalid links 1",
+    "raw": "{\"version\":2,\"links\":[{\"title\":\" \",\"url\":\"https://example.org\"}]}",
+    "valid": false
+  },
+  {
+    "name": "invalid links 2",
+    "raw": "{\"version\":2,\"links\":[{\"title\":\"Site\",\"url\":\"https://user:pass@example.org\"}]}",
+    "valid": false
+  },
+  {
+    "name": "invalid youtubeChannels 0",
+    "raw": "{\"version\":2,\"youtubeChannels\":[1]}",
+    "valid": false
+  },
+  {
+    "name": "invalid youtubeChannels 1",
+    "raw": "{\"version\":2,\"youtubeChannels\":[\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"]}",
+    "valid": false
+  },
+  {
+    "name": "invalid notificationSound 0",
+    "raw": "{\"version\":2,\"notificationSound\":\"invalid\"}",
+    "valid": false
+  },
+  {
+    "name": "invalid admin 0",
+    "raw": "{\"version\":2,\"admin\":{\"pinHash\":1234}}",
+    "valid": false
+  },
+  {
+    "name": "invalid admin 1",
+    "raw": "{\"version\":2,\"admin\":{\"pinHash\":\"bad\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid kiosk 0",
+    "raw": "{\"version\":2,\"kiosk\":{\"screenSaverMinutes\":\"8\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid kiosk 1",
+    "raw": "{\"version\":2,\"kiosk\":{\"screenSaverMinutes\":61}}",
+    "valid": false
+  },
+  {
+    "name": "invalid kiosk 2",
+    "raw": "{\"version\":2,\"kiosk\":{\"youtubeRecommendAfter\":4}}",
+    "valid": false
+  },
+  {
+    "name": "invalid kiosk 3",
+    "raw": "{\"version\":2,\"kiosk\":{\"youtubeAutoplay\":\"false\"}}",
+    "valid": false
+  },
+  {
+    "name": "invalid kiosk 4",
+    "raw": "{\"version\":2,\"kiosk\":{\"library\":1}}",
+    "valid": false
+  },
+  {
+    "name": "invalid seasons 0",
+    "raw": "{\"version\":2,\"seasons\":[{\"name\":\"Bad\",\"from\":\"02-30\",\"wallpapers\":[\"mist\"]}]}",
+    "valid": false
+  },
+  {
+    "name": "invalid seasons 1",
+    "raw": "{\"version\":2,\"seasons\":[{\"name\":\"Bad\",\"from\":\"01-01\",\"wallpapers\":[\"file:../bad.jpg\"]}]}",
+    "valid": false
+  },
+  {
+    "name": "invalid quizzes 0",
+    "raw": "{\"version\":2,\"quizzes\":[{\"name\":\"Bad\",\"reward\":0,\"questions\":[]}]}",
+    "valid": false
+  },
+  {
+    "name": "invalid quizzes 1",
+    "raw": "{\"version\":2,\"quizzes\":[{\"name\":\"Bad\",\"reward\":5,\"questions\":[{\"q\":\"Question\",\"answers\":[\"Yes\",\"No\"],\"correct\":2}]}]}",
+    "valid": false
+  },
+  {
+    "name": "valid channel https://www.youtube.com/channel/UC1234567890123456789012/videos",
+    "raw": "{\"version\":2,\"youtubeChannels\":[\"https://www.youtube.com/channel/UC1234567890123456789012/videos\"]}",
+    "valid": true
+  },
+  {
+    "name": "valid channel https://www.youtube.com/@sample",
+    "raw": "{\"version\":2,\"youtubeChannels\":[\"https://www.youtube.com/@sample\"]}",
+    "valid": true
+  },
+  {
+    "name": "leap day",
+    "raw": "{\"version\":2,\"seasons\":[{\"name\":\"Leap\",\"from\":\"02-29\",\"wallpapers\":[\"mist\"]}]}",
+    "valid": true
+  }
+]

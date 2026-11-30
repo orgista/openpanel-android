@@ -24,12 +24,30 @@ public final class LibraryRepository {
         publicationsDirectory().mkdirs();
     }
 
+    public void addListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
+        preferences.registerOnSharedPreferenceChangeListener(listener);
+    }
+
+    public void removeListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
+        preferences.unregisterOnSharedPreferenceChangeListener(listener);
+    }
+
     public File publicationsDirectory() {
         return new File(context.getFilesDir(), "openpanel-library");
     }
 
     public synchronized JSONArray publications() {
         return readArray(PUBLICATIONS);
+    }
+
+    public synchronized JSONArray availablePublications() {
+        JSONArray stored = publications();
+        JSONArray available = new JSONArray();
+        for (int index = 0; index < stored.length(); index++) {
+            JSONObject publication = stored.optJSONObject(index);
+            if (publicationFile(publication) != null) available.put(publication);
+        }
+        return available;
     }
 
     public synchronized JSONObject publication(String id) {

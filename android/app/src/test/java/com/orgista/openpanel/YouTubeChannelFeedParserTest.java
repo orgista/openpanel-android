@@ -9,6 +9,15 @@ public class YouTubeChannelFeedParserTest {
     private static final String CHANNEL_ID = "UCfPyVJEBD7Di1YYjTdS2v8g";
 
     @Test
+    public void filtersShortsLinksWithoutDurationMetadata() {
+        String xml = "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:yt=\"http://www.youtube.com/xml/schemas/2015\">"
+            + "<yt:channelId>" + CHANNEL_ID + "</yt:channelId>"
+            + "<entry><yt:channelId>" + CHANNEL_ID + "</yt:channelId><yt:videoId>Rf71QRZtVME</yt:videoId>"
+            + "<link href=\"https://www.youtube.com/shorts/Rf71QRZtVME\"/></entry></feed>";
+        assertEquals(0, YouTubeChannelFeedParser.parse(xml, CHANNEL_ID).videos.size());
+    }
+
+    @Test
     public void parsesValidatedChannelVideos() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
             + "<feed xmlns=\"http://www.w3.org/2005/Atom\""

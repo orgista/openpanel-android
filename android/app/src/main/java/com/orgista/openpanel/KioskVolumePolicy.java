@@ -37,7 +37,7 @@ final class KioskVolumePolicy {
 
     /** The admin limit is for the tablet's speakers; headphones keep their own volume. */
     private static boolean isLimitActive(Context context) {
-        if (!KioskState.isVolumeLimitEnabled(context)) return false;
+        if (!KioskState.isEffectiveVolumeLimitEnabled(context)) return false;
         AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         if (audio == null) return true;
         for (AudioDeviceInfo device : audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
@@ -64,7 +64,7 @@ final class KioskVolumePolicy {
     }
 
     private static void blockedRaise(Context context) {
-        if (noteBlockedRaise(android.os.SystemClock.elapsedRealtime())) SystemBridgePlugin.showVolumeHint(context);
+        if (noteBlockedRaise(android.os.SystemClock.elapsedRealtime())) AppStartup.showVolumeHint(context);
     }
 
     static boolean shouldConsumeKey(
@@ -103,8 +103,8 @@ final class KioskVolumePolicy {
     }
 
     static int getEffectivePercent(Context context) {
-        if (KioskState.isVolumeLimitEnabled(context)) {
-            return KioskState.getVolumeLimitPercent(context);
+        if (KioskState.isEffectiveVolumeLimitEnabled(context)) {
+            return KioskState.getEffectiveVolumeLimitPercent(context);
         }
         return FIRE_KIOSK_PERCENT;
     }

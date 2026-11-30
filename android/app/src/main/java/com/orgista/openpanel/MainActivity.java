@@ -8,46 +8,103 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.webkit.WebView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-import com.getcapacitor.BridgeActivity;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-public class MainActivity extends BridgeActivity {
+/** Hosts the native Compose surfaces; since 2026-11-27 there is no WebView UI behind them. */
+public class MainActivity extends AppCompatActivity {
+    private NativeHomeSlot nativeHome;
+    private NativeSessionSlot nativeSession;
+    private NativeSettingsSlot nativeSettings;
+    private NativeYouTubeHost nativeYouTube;
+    private boolean homeReadyReported;
+    private boolean nativeStartupEligible;
     private static final String LOG_TAG = "OpenPanel";
-    private static final String DISPATCH_REMOTE_BACK_SCRIPT =
-        "(function(){"
-            + "var scopes=Array.prototype.slice.call(document.querySelectorAll('[data-dpad-scope]'));"
-            + "var target=document.body;var highest=-2147483648;"
-            + "scopes.forEach(function(scope){"
-                + "var rect=scope.getBoundingClientRect();var style=getComputedStyle(scope);"
-                + "if(rect.width<=0||rect.height<=0||style.display==='none'||style.visibility==='hidden'||scope.getAttribute('aria-hidden')==='true')return;"
-                + "var z=parseInt(style.zIndex,10);if(isNaN(z))z=0;"
-                + "if(z>=highest){highest=z;target=scope;}"
-            + "});"
-            + "target.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));"
-        + "})();";
-
+    // Device-policy binder calls stay off the main thread.
+    private static final ExecutorService LOCKDOWN_EXECUTOR = Executors.newSingleThreadExecutor();
+    private boolean lockdownPending;
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Theme.SplashScreen on pre-Android 12 devices needs the compat
-        // handoff before BridgeActivity creates its WebView. Without this the
-        // TCL launch window remains solid black throughout Capacitor startup.
+        nativeStartupEligible = savedInstanceState == null;
+        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        LegacyWebStorage.updateDebugFlag(this, getIntent());
+        // Theme.SplashScreen on pre-Android 12 devices needs the compat handoff before the first frame.
         SplashScreen.installSplashScreen(this);
-        registerPlugin(SystemBridgePlugin.class);
-        registerPlugin(LibraryBridgePlugin.class);
         super.onCreate(savedInstanceState);
+        // setContentView installs the lifecycle, view model and saved state owners the native ComposeViews need.
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(android.graphics.Color.BLACK);
+        setContentView(root);
+        AppStartup.start(this);
         logLifecycle("created");
         installRemoteBackHandler();
-        configureWebViewTextInput();
         LandscapeOrientationLock.enforce(this);
         hideSystemBars();
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (view, insets) -> {
+            if (hasWindowFocus() && (insets.isVisible(WindowInsetsCompat.Type.statusBars())
+                    || insets.isVisible(WindowInsetsCompat.Type.navigationBars()))) {
+                view.post(this::hideSystemBars);
+            }
+            return insets;
+        });
         KioskVolumePolicy.enforceTarget(this);
+        nativeHome = new NativeHomeSlot(this);
+        nativeSession = new NativeSessionSlot(this);
+        nativeSettings = new NativeSettingsSlot(this);
+        new NativeTimeWarningHost(this);
+    }
+
+    public void onHomeSurfaceChanged() {
+        onHomeSurfaceChanged(null);
+    }
+
+    public void onHomeSurfaceChanged(String surface) {
+        if (nativeHome != null) nativeHome.surfaceChanged(surface);
+        if (nativeYouTube != null) nativeYouTube.surfaceChanged(surface);
+    }
+
+    /** Created on first use from native Home. */
+    public NativeYouTubeHost nativeYouTube() {
+        if (nativeYouTube == null) nativeYouTube = new NativeYouTubeHost(this);
+        return nativeYouTube;
+    }
+
+    public boolean takeNativeStartupAnimation() {
+        boolean animate = nativeStartupEligible && !homeReadyReported;
+        nativeStartupEligible = false;
+        return animate;
+    }
+
+    @Override
+    public void onDestroy() {
+        PanelRuntime.get(this).releaseActivitySessions();
+        super.onDestroy();
+    }
+
+    public void reportHomeReady(String surface) {
+        if (homeReadyReported) return;
+        homeReadyReported = true;
+        Log.i(LOG_TAG, "Home ready surface=" + surface);
+        reportFullyDrawn();
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        PanelRuntime.get(this).userActivity();
+        if (nativeHome != null) nativeHome.userActivity();
+        if (nativeSession != null) nativeSession.userActivity();
+        if (nativeSettings != null) nativeSettings.userActivity();
+        if (nativeYouTube != null) nativeYouTube.userActivity();
     }
 
     @Override
@@ -58,6 +115,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onResume() {
+        // The time guard and the usage clock follow the activity itself.
+        TimeGuardController.get(this).onResume();
+        PanelRuntime.get(this).setActivityPaused(false);
         super.onResume();
         LandscapeOrientationLock.enforce(this);
         hideSystemBars();
@@ -67,12 +127,15 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onPause() {
+        PanelRuntime.get(this).setActivityPaused(true);
+        TimeGuardController.get(this).onPause();
         logLifecycle("paused");
         super.onPause();
     }
 
     @Override
     public void onStop() {
+        PanelRuntime.get(this).setActivityPaused(true);
         logLifecycle("stopped");
         super.onStop();
     }
@@ -94,29 +157,17 @@ public class MainActivity extends BridgeActivity {
         Log.i(LOG_TAG, "Activity " + state + " lockTask=" + lockState);
     }
 
+    /**
+     * Native screens register their own Back handlers above this one. Back on Home itself does nothing: a
+     * launcher must never finish, which the platform default would do.
+     */
     private void installRemoteBackHandler() {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                WebView webView = getBridge().getWebView();
-                if (webView == null) return;
-                Log.i(LOG_TAG, "Remote Back dispatched to the active OpenPanel screen");
-                webView.evaluateJavascript(DISPATCH_REMOTE_BACK_SCRIPT, null);
+                Log.i(LOG_TAG, "Remote Back on Home ignored");
             }
         });
-    }
-
-    private void configureWebViewTextInput() {
-        WebView webView = getBridge().getWebView();
-        if (webView == null) return;
-
-        // Android 14 enables stylus handwriting automatically for WebView
-        // editors. On the Lenovo TB132FU its pen digitizer can trigger a large
-        // handwriting/selection popup over Gboard, so OpenPanel keeps its
-        // ordinary keyboard and voice-input paths and opts out of that overlay.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            webView.setAutoHandwritingEnabled(false);
-        }
     }
 
     @Override
@@ -125,6 +176,7 @@ public class MainActivity extends BridgeActivity {
         if (hasFocus) {
             LandscapeOrientationLock.enforce(this);
             hideSystemBars();
+            getWindow().getDecorView().post(this::hideSystemBars);
             KioskVolumePolicy.enforceTarget(this);
             if (KioskState.shouldAutoPin(this)) pinKioskIfUnlocked();
         } else {
@@ -157,16 +209,37 @@ public class MainActivity extends BridgeActivity {
     // gesture-nav app dock and Overview/Recents. Companion mode never starts
     // its own lock task because ArborXR owns device policy there. Re-engages
     // whenever this activity regains focus (e.g. backing out of a launched app);
-    // SystemBridgePlugin unpins first whenever it deliberately starts another
+    // AppLauncher unpins first whenever it deliberately starts another
     // activity (launching an app, opening a settings screen).
     private void pinKioskIfUnlocked() {
-        ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
-        if (am == null || am.getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE) return;
+        if (!lockTaskModeIsNone()) return;
+        if (KioskLock.isLockdownApplied()) {
+            startLockTaskQuietly();
+            return;
+        }
+        if (lockdownPending) return;
         // As Device Owner, allowlist ourselves + hide the status bar first so
         // startLockTask() enters silent LOCKED mode. Without this it falls back
         // to user-confirmed screen pinning and Android shows the "App is pinned"
         // dialog every time. Not DO -> plain pinning (unchanged fallback).
-        KioskLock.applyDeviceOwnerLockdown(this, null);
+        lockdownPending = true;
+        Context application = getApplicationContext();
+        LOCKDOWN_EXECUTOR.execute(() -> {
+            KioskLock.applyDeviceOwnerLockdown(application, null);
+            runOnUiThread(() -> {
+                lockdownPending = false;
+                if (isFinishing() || isDestroyed() || !hasWindowFocus()) return;
+                if (KioskState.shouldAutoPin(this) && lockTaskModeIsNone()) startLockTaskQuietly();
+            });
+        });
+    }
+
+    private boolean lockTaskModeIsNone() {
+        ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        return am != null && am.getLockTaskModeState() == ActivityManager.LOCK_TASK_MODE_NONE;
+    }
+
+    private void startLockTaskQuietly() {
         try {
             startLockTask();
         } catch (Exception ignored) {
@@ -176,8 +249,8 @@ public class MainActivity extends BridgeActivity {
 
     private void hideSystemBars() {
         // Decor keeps fitting system windows (the default): opting out of it
-        // disables adjustResize, so the WebView would no longer shrink when the
-        // soft keyboard opens and fixed-position UI would hide behind the IME.
+        // disables adjustResize, so the screens would no longer shrink when the
+        // soft keyboard opens and their lower controls would hide behind the IME.
         WindowInsetsControllerCompat controller =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         controller.hide(WindowInsetsCompat.Type.systemBars());
@@ -187,7 +260,7 @@ public class MainActivity extends BridgeActivity {
 
         // Fire OS 8 keeps a black gesture-navigation inset when only the
         // WindowInsets API is used. The legacy immersive-layout flags are
-        // still honored there and let the WebView fill the full 1024x600
+        // still honored there and let the app fill the full 1024x600
         // display while preserving transient edge reveals.
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
