@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@capacitor/android": "^8.6.2",
-    "@capacitor/cli": "^8.6.2",
+    "@capacitor/cli": "^8.7.1",
     "@capacitor/core": "^8.6.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "18.3.12",
